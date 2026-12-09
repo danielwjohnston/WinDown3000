@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <QApplication>
+#include <QImage>
 #include <QSignalSpy>
 #include <QTest>
 #include <QTextCursor>
@@ -216,6 +217,22 @@ TEST_F(EditorTest, EmptyListItemRemovesBullet) {
     QTest::keyClick(editor, Qt::Key_Return);
     // Should remove the bullet and leave a blank line
     EXPECT_FALSE(editor->toPlainText().contains("- "));
+}
+
+// ---------------------------------------------------------------------------
+// Margins
+// ---------------------------------------------------------------------------
+TEST_F(EditorTest, MarginsHaveThemeBackground) {
+    editor->resize(300, 200);
+    QImage image(editor->size(), QImage::Format_RGB32);
+    editor->render(&image);
+
+    const QRect text = editor->viewport()->geometry();
+    const QColor background = editor->palette().color(QPalette::Base);
+    EXPECT_EQ(image.pixelColor(text.bottomRight()), background);
+    EXPECT_EQ(image.pixelColor(text.center().x(), text.top() / 2), background);
+    EXPECT_EQ(image.pixelColor(text.left() / 2, text.center().y()), background);
+    EXPECT_EQ(image.pixelColor(text.right() + text.left() / 2, text.center().y()), background);
 }
 
 // ---------------------------------------------------------------------------

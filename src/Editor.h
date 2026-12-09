@@ -31,6 +31,7 @@ signals:
     void wordCountChanged(int words, int chars);
 
 protected:
+    bool event(QEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void insertFromMimeData(const QMimeData *source) override;
 

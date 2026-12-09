@@ -1,10 +1,13 @@
 #include "Editor.h"
 #include "Preferences.h"
 
+#include <QApplication>
 #include <QKeyEvent>
 #include <QMimeData>
+#include <QPainter>
 #include <QRegularExpression>
 #include <QScrollBar>
+#include <QStyle>
 #include <QTextBlock>
 #include <QTextBlockFormat>
 #include <QTimer>
@@ -70,6 +73,18 @@ void Editor::applyPreferences()
     QString themePath = QStringLiteral(":/themes/%1.style").arg(m_prefs->editorStyleName());
     EditorTheme theme = EditorTheme::load(themePath);
     applyTheme(theme);
+}
+
+// ---------------------------------------------------------------------------
+// Painting
+// ---------------------------------------------------------------------------
+bool Editor::event(QEvent *event)
+{
+    // The viewport margins belong to this widget, and most styles leave them blank.
+    // The Windows 11 style fills them itself, inside a frame with rounded corners.
+    if (event->type() == QEvent::Paint && QApplication::style()->name() != "windows11")
+        QPainter(this).fillRect(contentsRect(), palette().base());
+    return QPlainTextEdit::event(event);
 }
 
 // ---------------------------------------------------------------------------
