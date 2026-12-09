@@ -18,6 +18,8 @@ public:
     explicit Document(Preferences *prefs, QObject *parent = nullptr);
 
     // File operations
+    /// Start a new, untitled document. Its initial text doesn't count as a change.
+    void startNew(const QString &text = QString());
     bool open(const QString &filePath);
     bool save();
     bool saveAs(const QString &filePath);

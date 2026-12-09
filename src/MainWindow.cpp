@@ -85,13 +85,14 @@ MainWindow::MainWindow(QWidget *parent)
         welcomeCur.movePosition(QTextCursor::Start);
         m_editor->setTextCursor(welcomeCur);
         m_editor->blockSignals(false);
-        m_document->setMarkdown(welcome);
+        m_document->startNew(welcome);
     }
 
     // Wire up editor → document → preview
     connect(m_editor, &QPlainTextEdit::textChanged, this, &MainWindow::onTextChanged);
     connect(m_document, &Document::htmlReady, this, &MainWindow::onHtmlReady);
     connect(m_document, &Document::titleChanged, this, &MainWindow::updateTitle);
+    connect(m_document, &Document::modifiedChanged, this, &MainWindow::updateTitle);
     connect(m_document, &Document::fileChangedExternally, this, &MainWindow::onFileChangedExternally);
     connect(m_editor, &Editor::wordCountChanged, this, &MainWindow::onWordCountChanged);
 
@@ -150,7 +151,7 @@ void MainWindow::onNew()
     m_editor->blockSignals(true);
     m_editor->clear();
     m_editor->blockSignals(false);
-    m_document->setMarkdown(QString());
+    m_document->startNew();
     updateTitle();
 }
 

@@ -24,6 +24,19 @@ Document::Document(Preferences *prefs, QObject *parent)
 // ---------------------------------------------------------------------------
 // File operations
 // ---------------------------------------------------------------------------
+void Document::startNew(const QString &text)
+{
+    if (!m_fileWatcher.files().isEmpty())
+        m_fileWatcher.removePaths(m_fileWatcher.files());
+
+    m_markdown = text;
+    m_filePath.clear();
+    setModified(false);
+
+    renderLater();
+    emit titleChanged(title());
+}
+
 bool Document::open(const QString &filePath)
 {
     QFile file(filePath);

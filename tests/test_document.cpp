@@ -78,6 +78,39 @@ TEST_F(DocumentTest, SetSameMarkdownNoChange) {
 }
 
 // ---------------------------------------------------------------------------
+// New document
+// ---------------------------------------------------------------------------
+TEST_F(DocumentTest, StartNewIsNotModified) {
+    doc->startNew("# Welcome");
+    EXPECT_EQ(doc->markdown(), "# Welcome");
+    EXPECT_FALSE(doc->isModified());
+}
+
+TEST_F(DocumentTest, ChangeAfterStartNewSetsModified) {
+    doc->startNew("# Welcome");
+    doc->setMarkdown("# Welcome!");
+    EXPECT_TRUE(doc->isModified());
+}
+
+TEST_F(DocumentTest, StartNewForgetsOpenFile) {
+    QTemporaryFile f;
+    f.open();
+    QTextStream(&f) << "old content";
+    f.close();
+
+    doc->open(f.fileName());
+    doc->setMarkdown("changed");
+    doc->startNew();
+    EXPECT_TRUE(doc->markdown().isEmpty());
+    EXPECT_FALSE(doc->isModified());
+    EXPECT_EQ(doc->title(), "Untitled");
+
+    // Saving the new document must not overwrite the old file
+    doc->setMarkdown("new content");
+    EXPECT_FALSE(doc->save());
+}
+
+// ---------------------------------------------------------------------------
 // Open file
 // ---------------------------------------------------------------------------
 TEST_F(DocumentTest, OpenFile) {
